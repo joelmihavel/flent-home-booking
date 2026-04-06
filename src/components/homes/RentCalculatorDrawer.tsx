@@ -182,6 +182,8 @@ interface RentCalculatorDrawerProps {
   propertyName: string;
   /** Human-readable area / neighbourhood name (Location.fieldData.name). */
   propertyArea?: string;
+  /** Callback to open the Book a Tour drawer instead of linking to Cal.com */
+  onBookTour?: () => void;
 }
 
 export const RentCalculatorDrawer = ({
@@ -196,6 +198,7 @@ export const RentCalculatorDrawer = ({
   slug,
   propertyName,
   propertyArea,
+  onBookTour,
 }: RentCalculatorDrawerProps) => {
   const isMobile = useMobile();
   const { trackCTAClick } = useCTATracking();
@@ -496,9 +499,6 @@ export const RentCalculatorDrawer = ({
                     <Button
                       size="md"
                       className="w-full"
-                      href={`${process.env.NEXT_PUBLIC_CAL_URL}?property-name=${slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       data-cta-id={CTA_IDS.RENT_CALCULATOR_BOOK_TOUR}
                       data-cta-context="rent_calculator_drawer"
                       onClick={() => {
@@ -515,6 +515,8 @@ export const RentCalculatorDrawer = ({
                           rent_total_after_discounts: effectiveTotalRent,
                           cta_id: CTA_IDS.RENT_CALCULATOR_BOOK_TOUR,
                         });
+                        onClose();
+                        onBookTour?.();
                       }}
                     >
                       Book a Tour

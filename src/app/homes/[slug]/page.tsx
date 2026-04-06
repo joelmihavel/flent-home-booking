@@ -1,6 +1,7 @@
 import {
   getCollectionItems,
   COLLECTIONS,
+  WEBFLOW_API_TOKEN,
   Property,
   Location,
   Review,
@@ -9,6 +10,13 @@ import {
   Occupant,
   WEBFLOW_BACKGROUND_COLOUR_MAP,
 } from "@/lib/webflow";
+import {
+  MOCK_PROPERTIES,
+  MOCK_LOCATIONS,
+  MOCK_REVIEWS,
+  MOCK_ROOMS,
+  MOCK_OCCUPANTS,
+} from "@/lib/mock-data";
 import {
   getPropertyImagesData,
   propertyHasDiscount,
@@ -45,7 +53,9 @@ const baseDescription =
   "Unlock India's top 1% rental homes with Flent. Fully furnished, designer homes with no broker hassles and minimal security deposit. Just bring your clothes, and you're home.";
 
 export async function generateStaticParams() {
-  const properties = await getCollectionItems<Property>(COLLECTIONS.PROPERTIES);
+  const properties = WEBFLOW_API_TOKEN
+    ? await getCollectionItems<Property>(COLLECTIONS.PROPERTIES)
+    : MOCK_PROPERTIES;
   const activeProperties = properties.filter(isPropertyActive);
   return activeProperties.map((property) => ({
     slug: property.fieldData.slug,
@@ -60,7 +70,9 @@ export async function generateMetadata({
   const { slug } = await params;
 
   try {
-    const properties = await getCollectionItems<Property>(COLLECTIONS.PROPERTIES);
+    const properties = WEBFLOW_API_TOKEN
+      ? await getCollectionItems<Property>(COLLECTIONS.PROPERTIES)
+      : MOCK_PROPERTIES;
     const activeProperties = properties.filter(isPropertyActive);
     const property = activeProperties.find((p) => p.fieldData.slug === slug);
 
@@ -114,15 +126,32 @@ export default async function PropertyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [properties, locations, reviews, allAmenities, allRooms, allOccupants] =
-    await Promise.all([
-      getCollectionItems<Property>(COLLECTIONS.PROPERTIES),
-      getCollectionItems<Location>(COLLECTIONS.LOCATIONS),
-      getCollectionItems<Review>(COLLECTIONS.REVIEWS),
-      getCollectionItems<Amenity>(COLLECTIONS.AMENITIES),
-      getCollectionItems<Room>(COLLECTIONS.ROOMS),
-      getCollectionItems<Occupant>(COLLECTIONS.OCCUPANTS),
-    ]);
+
+  let properties: Property[];
+  let locations: Location[];
+  let reviews: Review[];
+  let allAmenities: Amenity[];
+  let allRooms: Room[];
+  let allOccupants: Occupant[];
+
+  if (WEBFLOW_API_TOKEN) {
+    [properties, locations, reviews, allAmenities, allRooms, allOccupants] =
+      await Promise.all([
+        getCollectionItems<Property>(COLLECTIONS.PROPERTIES),
+        getCollectionItems<Location>(COLLECTIONS.LOCATIONS),
+        getCollectionItems<Review>(COLLECTIONS.REVIEWS),
+        getCollectionItems<Amenity>(COLLECTIONS.AMENITIES),
+        getCollectionItems<Room>(COLLECTIONS.ROOMS),
+        getCollectionItems<Occupant>(COLLECTIONS.OCCUPANTS),
+      ]);
+  } else {
+    properties = MOCK_PROPERTIES;
+    locations = MOCK_LOCATIONS;
+    reviews = MOCK_REVIEWS;
+    allAmenities = [];
+    allRooms = MOCK_ROOMS;
+    allOccupants = MOCK_OCCUPANTS;
+  }
 
   const ctx = buildPropertyPageContext({
     slug,

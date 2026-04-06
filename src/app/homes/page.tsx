@@ -2,12 +2,20 @@ import { Suspense } from "react";
 import {
   getCollectionItems,
   COLLECTIONS,
+  WEBFLOW_API_TOKEN,
   Property,
   Location,
   Review,
   Room,
   Occupant,
 } from "@/lib/webflow";
+import {
+  MOCK_PROPERTIES,
+  MOCK_LOCATIONS,
+  MOCK_REVIEWS,
+  MOCK_ROOMS,
+  MOCK_OCCUPANTS,
+} from "@/lib/mock-data";
 import { OpenSection } from "@/components/layout/OpenSection";
 import { PropertyBrowser } from "./PropertyBrowser";
 import { Rating } from "@/components/ui/Rating";
@@ -32,13 +40,27 @@ export const metadata: Metadata = {
 };
 
 export default async function PropertiesPage() {
-  const [properties, locations, reviews, rooms, occupants] = await Promise.all([
-    getCollectionItems<Property>(COLLECTIONS.PROPERTIES),
-    getCollectionItems<Location>(COLLECTIONS.LOCATIONS),
-    getCollectionItems<Review>(COLLECTIONS.REVIEWS),
-    getCollectionItems<Room>(COLLECTIONS.ROOMS),
-    getCollectionItems<Occupant>(COLLECTIONS.OCCUPANTS),
-  ]);
+  let properties: Property[];
+  let locations: Location[];
+  let reviews: Review[];
+  let rooms: Room[];
+  let occupants: Occupant[];
+
+  if (WEBFLOW_API_TOKEN) {
+    [properties, locations, reviews, rooms, occupants] = await Promise.all([
+      getCollectionItems<Property>(COLLECTIONS.PROPERTIES),
+      getCollectionItems<Location>(COLLECTIONS.LOCATIONS),
+      getCollectionItems<Review>(COLLECTIONS.REVIEWS),
+      getCollectionItems<Room>(COLLECTIONS.ROOMS),
+      getCollectionItems<Occupant>(COLLECTIONS.OCCUPANTS),
+    ]);
+  } else {
+    properties = MOCK_PROPERTIES;
+    locations = MOCK_LOCATIONS;
+    reviews = MOCK_REVIEWS;
+    rooms = MOCK_ROOMS;
+    occupants = MOCK_OCCUPANTS;
+  }
 
   return (
     <main className="bg-bg-white">

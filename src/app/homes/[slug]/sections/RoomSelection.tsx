@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useRouter } from "next/navigation";
 import { RentCalculatorDrawer } from "@/components/homes/RentCalculatorDrawer";
 import {
   Popover,
@@ -136,6 +137,7 @@ export const RoomSelection = ({
       propertyName: property.fieldData.name,
     }
   );
+  const router = useRouter();
   const isDebugMode = useDebugMode();
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [calculatorData, setCalculatorData] = useState<{
@@ -626,13 +628,10 @@ export const RoomSelection = ({
                           <Button
                             size="md"
                             className="w-full"
-                            href={`${process.env.NEXT_PUBLIC_CAL_URL}?property-name=${slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             rightIcon={<ArrowRight />}
                             data-cta-id={CTA_IDS.ROOM_SELECTION_BOOK_TOUR}
                             data-cta-context="room_selection"
-                            onClick={() =>
+                            onClick={() => {
                               trackHomeTourClicked({
                                 source: "room_card",
                                 property_slug: property.fieldData.slug,
@@ -641,8 +640,9 @@ export const RoomSelection = ({
                                 room_id: room.raw.id,
                                 room_name: room.name,
                                 cta_id: CTA_IDS.ROOM_SELECTION_BOOK_TOUR,
-                              })
-                            }
+                              });
+                              router.push(`/homes/${slug}/book`);
+                            }}
                           >
                             Book a Tour
                           </Button>
@@ -800,21 +800,19 @@ export const RoomSelection = ({
                         <Button
                           size="md"
                           className="w-full"
-                          href={`${process.env.NEXT_PUBLIC_CAL_URL}?property-name=${slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           rightIcon={<ArrowRight />}
                           data-cta-id={CTA_IDS.FULL_HOUSE_BOOK_TOUR}
                           data-cta-context="room_selection"
-                          onClick={() =>
+                          onClick={() => {
                             trackHomeTourClicked({
                               source: "full_house_card",
                               property_slug: property.fieldData.slug,
                               property_name: property.fieldData.name,
                               property_type: hasDiscount ? "discounted" : "standard",
                               cta_id: CTA_IDS.FULL_HOUSE_BOOK_TOUR,
-                            })
-                          }
+                            });
+                            router.push(`/homes/${slug}/book`);
+                          }}
                         >
                           Book a Tour
                         </Button>
@@ -890,6 +888,7 @@ export const RoomSelection = ({
           property={property}
           slug={slug}
           propertyName={property.fieldData.name}
+          onBookTour={() => router.push(`/homes/${slug}/book`)}
         />
       )}
 
@@ -911,6 +910,7 @@ export const RoomSelection = ({
           }
         />
       )}
+
     </OpenSection>
   );
 };
